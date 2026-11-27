@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang='es'>
+<head>
+
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+
+<title>Inversión educativa y resultados PISA</title>
+
+<script src='https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js'></script>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f6f8fc;
+  color: #172033;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.layout {
+  display: flex;
+  align-items: stretch;
+  gap: 17px;
+  max-width: 1500px;
+  min-height: 730px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.controls {
+  flex: 0 0 108px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 9px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+}
+
+.eyebrow {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.year {
+  margin-top: 8px;
+  color: #1d4ed8;
+  font-size: 27px;
+  font-weight: bold;
+}
+
+#yearSlider {
+  height: 245px;
+  width: 25px;
+  margin: 22px auto;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+#playButton {
+  width: 100%;
+  padding: 10px 5px;
+  border: 0;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#playButton:hover {
+  background: #1d4ed8;
+}
+
+.count {
+  margin-top: 13px;
+  color: #64748b;
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 22px 25px 18px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 17px;
+  margin: 0 0 8px;
+}
+
+.region-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 11px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.region-filter input {
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+.region-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.region-filter:has(input:not(:checked)) {
+  opacity: 0.42;
+}
+
+#chart {
+  width: 100%;
+  height: 565px;
+}
+
+.method {
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+@media (max-width: 760px) {
+
+  .layout {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .controls {
+    flex-basis: 88px;
+    padding: 16px 5px;
+  }
+
+  .main {
+    padding: 14px 10px;
+  }
+
+  .filters {
+    gap: 7px;
+  }
+
+  .region-filter {
+    font-size: 10px;
+    padding: 5px 6px;
+  }
+
+  #chart {
+    height: 460px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class='layout'>
+
+  <aside class='controls'>
+
+    <div class='eyebrow'>CICLO PISA</div>
+
+    <div class='year' id='yearLabel'>2006</div>
+
+    <input
+      type='range'
+      id='yearSlider'
+      min='0'
+      max='5'
+      value='0'
+      step='1'
+      aria-label='Seleccionar ciclo PISA'
+    >
+
+    <button id='playButton'>▶ Reproducir</button>
+
+    <div class='count' id='countLabel'></div>
+
+  </aside>
+
+  <main class='main'>
+
+    <div class='filters' id='regionFilters'>
+
+      <label class='region-filter'>
+        <input
+          type='checkbox'
+          data-region='América del Norte'
+          checked
+        >
+        <span class='region-dot' style='background:#2563EB'></span>
+        América del Norte
+      </label>
+
+      <label class='region-filter'>
+        <input
+          type='checkbox'
+          data-region='América Central'
+          checked
+        >
+        <span class='region-dot' style='background:#F59E0B'></span>
+        América Central
+      </label>
+
+      <label class='region-filter'>
+        <input
+          type='checkbox'
+          data-region='El Caribe'
+          checked
+        >
+        <span class='region-dot' style='background:#A855F7'></span>
+        El Caribe
+      </label>
+
+      <label class='region-filter'>
+        <input
+          type='checkbox'
+          data-region='América del Sur'
+          checked
+        >
+        <span class='region-dot' style='background:#0D9488'></span>
+        América del Sur
+      </label>
+
+    </div>
+
+    <div id='chart'></div>
+
+    <p class='method'>
+      Fuentes: Banco Mundial (gasto público en educación como porcentaje
+      del PIB) y resultados nacionales de PISA. Elaboración propia.
+      El promedio es la media aritmética de Matemática, Lectura y
+      Ciencias; no constituye un indicador oficial de la OCDE.
+      Tres valores del gasto educativo fueron estimados mediante
+      interpolación lineal. Las trayectorias conectan los ciclos PISA
+      con resultados disponibles y no se interpolan puntajes.
+      Cuando un país no tiene una evaluación nueva, se conserva su
+      última observación disponible.
+    </p>
+
+  </main>
+
+</div>
+
+<script>
+
+const frames = [{"anio":2006,"puntos":[{"pais":"Argentina","codigo":"ARG","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/ar.png","anio_pisa":2006,"x":4.1282100677,"y":382.0738666667,"estado_gasto":"Observado","referencia":"2006","matematica":381.2539,"lectura":373.7238,"ciencias":391.2439},{"pais":"Brasil","codigo":"BRA","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/br.png","anio_pisa":2006,"x":4.8706002235,"y":384.2439333333,"estado_gasto":"Observado","referencia":"2006","matematica":369.5151,"lectura":392.8851,"ciencias":390.3316},{"pais":"Chile","codigo":"CHL","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/cl.png","anio_pisa":2006,"x":3.0401499271,"y":430.5397333333,"estado_gasto":"Observado","referencia":"2006","matematica":411.3503,"lectura":442.0914,"ciencias":438.1775},{"pais":"Colombia","codigo":"COL","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/co.png","anio_pisa":2006,"x":3.9167199135,"y":381.1082666667,"estado_gasto":"Observado","referencia":"2006","matematica":369.9785,"lectura":385.308,"ciencias":388.0383},{"pais":"México","codigo":"MEX","region":"América del Norte","color":"#2563EB","bandera":"https://flagcdn.com/w80/mx.png","anio_pisa":2006,"x":4.4931797981,"y":408.6010333333,"estado_gasto":"Observado","referencia":"2006","matematica":405.6546,"lectura":410.4965,"ciencias":409.652},{"pais":"Uruguay","codigo":"URY","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/uy.png","anio_pisa":2006,"x":2.8566401005,"y":422.4832,"estado_gasto":"Observado","referencia":"2006","matematica":426.799,"lectura":412.5167,"ciencias":428.1339}],"lineas":[]},{"anio":2009,"puntos":[{"pais":"Argentina","codigo":"ARG","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/ar.png","anio_pisa":2009,"x":5.5310502052,"y":395.7225,"estado_gasto":"Observado","referencia":"2009","matematica":388.0681,"lectura":398.2609,"ciencias":400.8385},{"pais":"Brasil","codigo":"BRA","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/br.png","anio_pisa":2009,"x":5.4635500908,"y":400.991,"estado_gasto":"Observado","referencia":"2009","matematica":385.8141,"lectura":411.7549,"ciencias":405.404},{"pais":"Chile","codigo":"CHL","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/cl.png","anio_pisa":2009,"x":4.2547597885,"y":439.2991666667,"estado_gasto":"Observado","referencia":"2009","matematica":421.0605,"lectura":449.3696,"ciencias":447.4674},{"pais":"Colombia","codigo":"COL","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/co.png","anio_pisa":2009,"x":4.7765197754,"y":398.5932666667,"estado_gasto":"Observado","referencia":"2009","matematica":380.8482,"lectura":413.1815,"ciencias":401.7501},{"pais":"Costa Rica","codigo":"CRI","region":"América Central","color":"#F59E0B","bandera":"https://flagcdn.com/w80/cr.png","anio_pisa":2009,"x":6.010310173,"y":427.4825333333,"estado_gasto":"Observado","referencia":"2009","matematica":409.3854,"lectura":442.5809,"ciencias":430.4813},{"pais":"México","codigo":"MEX","region":"América del Norte","color":"#2563EB","bandera":"https://flagcdn.com/w80/mx.png","anio_pisa":2009,"x":4.9493498802,"y":419.8943666667,"estado_gasto":"Observado","referencia":"2009","matematica":418.5091,"lectura":425.2653,"ciencias":415.9087},{"pais":"Panamá","codigo":"PAN","region":"América Central","color":"#F59E0B","bandera":"https://flagcdn.com/w80/pa.png","anio_pisa":2009,"x":3.3069767157,"y":368.7903666667,"estado_gasto":"Interpolado","referencia":"2008-2011","matematica":359.7482,"lectura":370.7273,"ciencias":375.8956},{"pais":"Perú","codigo":"PER","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/pe.png","anio_pisa":2009,"x":3.1399400234,"y":368.0516333333,"estado_gasto":"Observado","referencia":"2009","matematica":365.1073,"lectura":369.6958,"ciencias":369.3518},{"pais":"Uruguay","codigo":"URY","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/uy.png","anio_pisa":2009,"x":3.6322781563,"y":426.5838333333,"estado_gasto":"Interpolado","referencia":"2006-2011","matematica":426.7238,"lectura":425.8134,"ciencias":427.2143}],"lineas":[{"codigo":"ARG","region":"América del Sur","color":"#0D9488","coordenadas":[[4.1282100677,382.0738666667],[5.5310502052,395.7225]]},{"codigo":"BRA","region":"América del Sur","color":"#0D9488","coordenadas":[[4.8706002235,384.2439333333],[5.4635500908,400.991]]},{"codigo":"CHL","region":"América del Sur","color":"#0D9488","coordenadas":[[3.0401499271,430.5397333333],[4.2547597885,439.2991666667]]},{"codigo":"COL","region":"América del Sur","color":"#0D9488","coordenadas":[[3.9167199135,381.1082666667],[4.7765197754,398.5932666667]]},{"codigo":"MEX","region":"América del Norte","color":"#2563EB","coordenadas":[[4.4931797981,408.6010333333],[4.9493498802,419.8943666667]]},{"codigo":"URY","region":"América del Sur","color":"#0D9488","coordenadas":[[2.8566401005,422.4832],[3.6322781563,426.5838333333]]}]},{"anio":2012,"puntos":[{"pais":"Argentina","codigo":"ARG","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/ar.png","anio_pisa":2012,"x":5.3458399773,"y":396.6809333333,"estado_gasto":"Observado","referencia":"2012","matematica":388.4317,"lectura":395.9791,"ciencias":405.632},{"pais":"Brasil","codigo":"BRA","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/br.png","anio_pisa":2012,"x":5.8551001549,"y":398.8873,"estado_gasto":"Observado","referencia":"2012","matematica":388.509,"lectura":406.5332,"ciencias":401.6197},{"pais":"Chile","codigo":"CHL","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/cl.png","anio_pisa":2012,"x":4.3049399853,"y":436.3215,"estado_gasto":"Interpolado","referencia":"2011-2013","matematica":422.6324,"lectura":441.3982,"ciencias":444.9339},{"pais":"Colombia","codigo":"COL","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/co.png","anio_pisa":2012,"x":4.3703899384,"y":392.8565666667,"estado_gasto":"Observado","referencia":"2012","matematica":376.4886,"lectura":403.4025,"ciencias":398.6786},{"pais":"Costa Rica","codigo":"CRI","region":"América Central","color":"#F59E0B","bandera":"https://flagcdn.com/w80/cr.png","anio_pisa":2012,"x":6.5823998451,"y":425.6329,"estado_gasto":"Observado","referencia":"2012","matematica":406.9999,"lectura":440.5478,"ciencias":429.351},{"pais":"México","codigo":"MEX","region":"América del Norte","color":"#2563EB","bandera":"https://flagcdn.com/w80/mx.png","anio_pisa":2012,"x":4.8834900856,"y":417.2518333333,"estado_gasto":"Observado","referencia":"2012","matematica":413.2815,"lectura":423.5538,"ciencias":414.9202},{"pais":"Panamá","codigo":"PAN","region":"América Central","color":"#F59E0B","bandera":"https://flagcdn.com/w80/pa.png","anio_pisa":2009,"x":3.3069767157,"y":368.7903666667,"estado_gasto":"Interpolado","referencia":"2008-2011","matematica":359.7482,"lectura":370.7273,"ciencias":375.8956},{"pais":"Perú","codigo":"PER","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/pe.png","anio_pisa":2012,"x":2.9227600098,"y":375.1224333333,"estado_gasto":"Observado","referencia":"2012","matematica":368.1026,"lectura":384.1512,"ciencias":373.1135},{"pais":"Uruguay","codigo":"URY","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/uy.png","anio_pisa":2012,"x":4.0935333828,"y":412.1611333333,"estado_gasto":"Observado","referencia":"2012","matematica":409.2916,"lectura":411.3489,"ciencias":415.8429}],"lineas":[{"codigo":"ARG","region":"América del Sur","color":"#0D9488","coordenadas":[[4.1282100677,382.0738666667],[5.5310502052,395.7225],[5.3458399773,396.6809333333]]},{"codigo":"BRA","region":"América del Sur","color":"#0D9488","coordenadas":[[4.8706002235,384.2439333333],[5.4635500908,400.991],[5.8551001549,398.8873]]},{"codigo":"CHL","region":"América del Sur","color":"#0D9488","coordenadas":[[3.0401499271,430.5397333333],[4.2547597885,439.2991666667],[4.3049399853,436.3215]]},{"codigo":"COL","region":"América del Sur","color":"#0D9488","coordenadas":[[3.9167199135,381.1082666667],[4.7765197754,398.5932666667],[4.3703899384,392.8565666667]]},{"codigo":"CRI","region":"América Central","color":"#F59E0B","coordenadas":[[6.010310173,427.4825333333],[6.5823998451,425.6329]]},{"codigo":"MEX","region":"América del Norte","color":"#2563EB","coordenadas":[[4.4931797981,408.6010333333],[4.9493498802,419.8943666667],[4.8834900856,417.2518333333]]},{"codigo":"PER","region":"América del Sur","color":"#0D9488","coordenadas":[[3.1399400234,368.0516333333],[2.9227600098,375.1224333333]]},{"codigo":"URY","region":"América del Sur","color":"#0D9488","coordenadas":[[2.8566401005,422.4832],[3.6322781563,426.5838333333],[4.0935333828,412.1611333333]]}]},{"anio":2015,"puntos":[{"pais":"Argentina","codigo":"ARG","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/ar.png","anio_pisa":2012,"x":5.3458399773,"y":396.6809333333,"estado_gasto":"Observado","referencia":"2012","matematica":388.4317,"lectura":395.9791,"ciencias":405.632},{"pais":"Brasil","codigo":"BRA","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/br.png","anio_pisa":2015,"x":6.2410597801,"y":395.0334,"estado_gasto":"Observado","referencia":"2015","matematica":377.0695,"lectura":407.3486,"ciencias":400.6821},{"pais":"Chile","codigo":"CHL","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/cl.png","anio_pisa":2015,"x":4.9039001465,"y":442.7328,"estado_gasto":"Observado","referencia":"2015","matematica":422.6714,"lectura":458.5709,"ciencias":446.9561},{"pais":"Colombia","codigo":"COL","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/co.png","anio_pisa":2015,"x":4.470389843,"y":410.0926,"estado_gasto":"Observado","referencia":"2015","matematica":389.6438,"lectura":424.9052,"ciencias":415.7288},{"pais":"Costa Rica","codigo":"CRI","region":"América Central","color":"#F59E0B","bandera":"https://flagcdn.com/w80/cr.png","anio_pisa":2015,"x":6.8734998703,"y":415.783,"estado_gasto":"Observado","referencia":"2015","matematica":400.2534,"lectura":427.4876,"ciencias":419.608},{"pais":"República Dominicana","codigo":"DOM","region":"El Caribe","color":"#A855F7","bandera":"https://flagcdn.com/w80/do.png","anio_pisa":2015,"x":3.6040027731,"y":339.0261666667,"estado_gasto":"Observado","referencia":"2015","matematica":327.702,"lectura":357.7377,"ciencias":331.6388},{"pais":"México","codigo":"MEX","region":"América del Norte","color":"#2563EB","bandera":"https://flagcdn.com/w80/mx.png","anio_pisa":2015,"x":5.0508799553,"y":415.6699666667,"estado_gasto":"Observado","referencia":"2015","matematica":408.0235,"lectura":423.2765,"ciencias":415.7099},{"pais":"Panamá","codigo":"PAN","region":"América Central","color":"#F59E0B","bandera":"https://flagcdn.com/w80/pa.png","anio_pisa":2009,"x":3.3069767157,"y":368.7903666667,"estado_gasto":"Interpolado","referencia":"2008-2011","matematica":359.7482,"lectura":370.7273,"ciencias":375.8956},{"pais":"Perú","codigo":"PER","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/pe.png","anio_pisa":2015,"x":3.9693300724,"y":393.5952333333,"estado_gasto":"Observado","referencia":"2015","matematica":386.5606,"lectura":397.5414,"ciencias":396.6837},{"pais":"Uruguay","codigo":"URY","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/uy.png","anio_pisa":2015,"x":4.2063698769,"y":429.9756666667,"estado_gasto":"Observado","referencia":"2015","matematica":417.9919,"lectura":436.5721,"ciencias":435.363}],"lineas":[{"codigo":"ARG","region":"América del Sur","color":"#0D9488","coordenadas":[[4.1282100677,382.0738666667],[5.5310502052,395.7225],[5.3458399773,396.6809333333]]},{"codigo":"BRA","region":"América del Sur","color":"#0D9488","coordenadas":[[4.8706002235,384.2439333333],[5.4635500908,400.991],[5.8551001549,398.8873],[6.2410597801,395.0334]]},{"codigo":"CHL","region":"América del Sur","color":"#0D9488","coordenadas":[[3.0401499271,430.5397333333],[4.2547597885,439.2991666667],[4.3049399853,436.3215],[4.9039001465,442.7328]]},{"codigo":"COL","region":"América del Sur","color":"#0D9488","coordenadas":[[3.9167199135,381.1082666667],[4.7765197754,398.5932666667],[4.3703899384,392.8565666667],[4.470389843,410.0926]]},{"codigo":"CRI","region":"América Central","color":"#F59E0B","coordenadas":[[6.010310173,427.4825333333],[6.5823998451,425.6329],[6.8734998703,415.783]]},{"codigo":"MEX","region":"América del Norte","color":"#2563EB","coordenadas":[[4.4931797981,408.6010333333],[4.9493498802,419.8943666667],[4.8834900856,417.2518333333],[5.0508799553,415.6699666667]]},{"codigo":"PER","region":"América del Sur","color":"#0D9488","coordenadas":[[3.1399400234,368.0516333333],[2.9227600098,375.1224333333],[3.9693300724,393.5952333333]]},{"codigo":"URY","region":"América del Sur","color":"#0D9488","coordenadas":[[2.8566401005,422.4832],[3.6322781563,426.5838333333],[4.0935333828,412.1611333333],[4.2063698769,429.9756666667]]}]},{"anio":2018,"puntos":[{"pais":"Argentina","codigo":"ARG","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/ar.png","anio_pisa":2018,"x":4.8777399063,"y":395.0094333333,"estado_gasto":"Observado","referencia":"2018","matematica":379.4538,"lectura":401.5031,"ciencias":404.0714},{"pais":"Brasil","codigo":"BRA","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/br.png","anio_pisa":2018,"x":6.0885100365,"y":400.0211,"estado_gasto":"Observado","referencia":"2018","matematica":383.5691,"lectura":412.8733,"ciencias":403.6209},{"pais":"Chile","codigo":"CHL","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/cl.png","anio_pisa":2018,"x":5.4730601311,"y":437.7539333333,"estado_gasto":"Observado","referencia":"2018","matematica":417.4066,"lectura":452.2726,"ciencias":443.5826},{"pais":"Colombia","codigo":"COL","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/co.png","anio_pisa":2018,"x":4.4491000175,"y":405.5168,"estado_gasto":"Observado","referencia":"2018","matematica":390.9323,"lectura":412.2951,"ciencias":413.323},{"pais":"Costa Rica","codigo":"CRI","region":"América Central","color":"#F59E0B","bandera":"https://flagcdn.com/w80/cr.png","anio_pisa":2018,"x":6.7699298859,"y":414.8171,"estado_gasto":"Observado","referencia":"2018","matematica":402.3306,"lectura":426.4982,"ciencias":415.6225},{"pais":"República Dominicana","codigo":"DOM","region":"El Caribe","color":"#A855F7","bandera":"https://flagcdn.com/w80/do.png","anio_pisa":2018,"x":3.9284946748,"y":334.1187,"estado_gasto":"Observado","referencia":"2018","matematica":325.1005,"lectura":341.6256,"ciencias":335.63},{"pais":"Ecuador","codigo":"ECU","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/ec.png","anio_pisa":2018,"x":4.6250260586,"y":395.2176666667,"estado_gasto":"Observado","referencia":"2018","matematica":377.4875,"lectura":408.9024,"ciencias":399.2631},{"pais":"Guatemala","codigo":"GTM","region":"América Central","color":"#F59E0B","bandera":"https://flagcdn.com/w80/gt.png","anio_pisa":2018,"x":3.131939888,"y":356.0065666667,"estado_gasto":"Observado","referencia":"2018","matematica":334.3101,"lectura":368.7692,"ciencias":364.9404},{"pais":"México","codigo":"MEX","region":"América del Norte","color":"#2563EB","bandera":"https://flagcdn.com/w80/mx.png","anio_pisa":2018,"x":4.1394400597,"y":416.1583666667,"estado_gasto":"Observado","referencia":"2018","matematica":408.8015,"lectura":420.4689,"ciencias":419.2047},{"pais":"Panamá","codigo":"PAN","region":"América Central","color":"#F59E0B","bandera":"https://flagcdn.com/w80/pa.png","anio_pisa":2018,"x":3.4524199963,"y":364.8138,"estado_gasto":"Observado","referencia":"2018","matematica":352.8463,"lectura":376.9713,"ciencias":364.6238},{"pais":"Perú","codigo":"PER","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/pe.png","anio_pisa":2018,"x":3.7139201164,"y":401.5223333333,"estado_gasto":"Observado","referencia":"2018","matematica":399.8377,"lectura":400.5137,"ciencias":404.2156},{"pais":"Paraguay","codigo":"PRY","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/py.png","anio_pisa":2018,"x":3.2961960607,"y":351.2973666667,"estado_gasto":"Observado","referencia":"2018","matematica":326.1822,"lectura":369.6835,"ciencias":358.0264},{"pais":"Uruguay","codigo":"URY","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/uy.png","anio_pisa":2018,"x":4.6036100388,"y":423.5306333333,"estado_gasto":"Observado","referencia":"2018","matematica":417.6616,"lectura":427.1176,"ciencias":425.8127}],"lineas":[{"codigo":"ARG","region":"América del Sur","color":"#0D9488","coordenadas":[[4.1282100677,382.0738666667],[5.5310502052,395.7225],[5.3458399773,396.6809333333],[4.8777399063,395.0094333333]]},{"codigo":"BRA","region":"América del Sur","color":"#0D9488","coordenadas":[[4.8706002235,384.2439333333],[5.4635500908,400.991],[5.8551001549,398.8873],[6.2410597801,395.0334],[6.0885100365,400.0211]]},{"codigo":"CHL","region":"América del Sur","color":"#0D9488","coordenadas":[[3.0401499271,430.5397333333],[4.2547597885,439.2991666667],[4.3049399853,436.3215],[4.9039001465,442.7328],[5.4730601311,437.7539333333]]},{"codigo":"COL","region":"América del Sur","color":"#0D9488","coordenadas":[[3.9167199135,381.1082666667],[4.7765197754,398.5932666667],[4.3703899384,392.8565666667],[4.470389843,410.0926],[4.4491000175,405.5168]]},{"codigo":"CRI","region":"América Central","color":"#F59E0B","coordenadas":[[6.010310173,427.4825333333],[6.5823998451,425.6329],[6.8734998703,415.783],[6.7699298859,414.8171]]},{"codigo":"DOM","region":"El Caribe","color":"#A855F7","coordenadas":[[3.6040027731,339.0261666667],[3.9284946748,334.1187]]},{"codigo":"MEX","region":"América del Norte","color":"#2563EB","coordenadas":[[4.4931797981,408.6010333333],[4.9493498802,419.8943666667],[4.8834900856,417.2518333333],[5.0508799553,415.6699666667],[4.1394400597,416.1583666667]]},{"codigo":"PAN","region":"América Central","color":"#F59E0B","coordenadas":[[3.3069767157,368.7903666667],[3.4524199963,364.8138]]},{"codigo":"PER","region":"América del Sur","color":"#0D9488","coordenadas":[[3.1399400234,368.0516333333],[2.9227600098,375.1224333333],[3.9693300724,393.5952333333],[3.7139201164,401.5223333333]]},{"codigo":"URY","region":"América del Sur","color":"#0D9488","coordenadas":[[2.8566401005,422.4832],[3.6322781563,426.5838333333],[4.0935333828,412.1611333333],[4.2063698769,429.9756666667],[4.6036100388,423.5306333333]]}]},{"anio":2022,"puntos":[{"pais":"Argentina","codigo":"ARG","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/ar.png","anio_pisa":2022,"x":4.7926301956,"y":394.8214333333,"estado_gasto":"Observado","referencia":"2022","matematica":377.529,"lectura":400.744,"ciencias":406.1913},{"pais":"Brasil","codigo":"BRA","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/br.png","anio_pisa":2022,"x":5.6192097664,"y":397.3498666667,"estado_gasto":"Observado","referencia":"2022","matematica":378.6914,"lectura":410.357,"ciencias":403.0012},{"pais":"Chile","codigo":"CHL","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/cl.png","anio_pisa":2022,"x":4.9120101929,"y":434.4063333333,"estado_gasto":"Observado","referencia":"2022","matematica":411.6966,"lectura":447.979,"ciencias":443.5434},{"pais":"Colombia","codigo":"COL","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/co.png","anio_pisa":2018,"x":4.4491000175,"y":405.5168,"estado_gasto":"Observado","referencia":"2018","matematica":390.9323,"lectura":412.2951,"ciencias":413.323},{"pais":"Costa Rica","codigo":"CRI","region":"América Central","color":"#F59E0B","bandera":"https://flagcdn.com/w80/cr.png","anio_pisa":2022,"x":5.5472297668,"y":403.5985666667,"estado_gasto":"Observado","referencia":"2022","matematica":384.576,"lectura":415.2331,"ciencias":410.9866},{"pais":"República Dominicana","codigo":"DOM","region":"El Caribe","color":"#A855F7","bandera":"https://flagcdn.com/w80/do.png","anio_pisa":2022,"x":3.6108887207,"y":350.2819,"estado_gasto":"Observado","referencia":"2022","matematica":339.1073,"lectura":351.3123,"ciencias":360.4261},{"pais":"Ecuador","codigo":"ECU","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/ec.png","anio_pisa":2018,"x":4.6250260586,"y":395.2176666667,"estado_gasto":"Observado","referencia":"2018","matematica":377.4875,"lectura":408.9024,"ciencias":399.2631},{"pais":"Guatemala","codigo":"GTM","region":"América Central","color":"#F59E0B","bandera":"https://flagcdn.com/w80/gt.png","anio_pisa":2022,"x":3.2078700066,"y":363.7614,"estado_gasto":"Observado","referencia":"2022","matematica":344.1995,"lectura":374.1219,"ciencias":372.9628},{"pais":"Jamaica","codigo":"JAM","region":"El Caribe","color":"#A855F7","bandera":"https://flagcdn.com/w80/jm.png","anio_pisa":2022,"x":5.35435009,"y":396.6612333333,"estado_gasto":"Observado","referencia":"2022","matematica":377.4169,"lectura":409.6328,"ciencias":402.934},{"pais":"México","codigo":"MEX","region":"América del Norte","color":"#2563EB","bandera":"https://flagcdn.com/w80/mx.png","anio_pisa":2022,"x":4.0598797798,"y":406.7585,"estado_gasto":"Observado","referencia":"2022","matematica":395.0299,"lectura":415.359,"ciencias":409.8866},{"pais":"Panamá","codigo":"PAN","region":"América Central","color":"#F59E0B","bandera":"https://flagcdn.com/w80/pa.png","anio_pisa":2022,"x":3.3778100014,"y":378.7648333333,"estado_gasto":"Observado","referencia":"2022","matematica":356.5735,"lectura":391.9534,"ciencias":387.7676},{"pais":"Perú","codigo":"PER","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/pe.png","anio_pisa":2022,"x":3.8397500515,"y":402.4205,"estado_gasto":"Observado","referencia":"2022","matematica":391.2358,"lectura":408.2479,"ciencias":407.7778},{"pais":"Paraguay","codigo":"PRY","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/py.png","anio_pisa":2022,"x":3.3961999416,"y":359.6744333333,"estado_gasto":"Observado","referencia":"2022","matematica":337.5398,"lectura":373.1557,"ciencias":368.3278},{"pais":"El Salvador","codigo":"SLV","region":"América Central","color":"#F59E0B","bandera":"https://flagcdn.com/w80/sv.png","anio_pisa":2022,"x":3.2684800625,"y":360.5046666667,"estado_gasto":"Observado","referencia":"2022","matematica":343.4691,"lectura":364.9036,"ciencias":373.1413},{"pais":"Uruguay","codigo":"URY","region":"América del Sur","color":"#0D9488","bandera":"https://flagcdn.com/w80/uy.png","anio_pisa":2022,"x":4.4795298576,"y":424.8188666667,"estado_gasto":"Observado","referencia":"2022","matematica":408.7121,"lectura":430.3597,"ciencias":435.3848}],"lineas":[{"codigo":"ARG","region":"América del Sur","color":"#0D9488","coordenadas":[[4.1282100677,382.0738666667],[5.5310502052,395.7225],[5.3458399773,396.6809333333],[4.8777399063,395.0094333333],[4.7926301956,394.8214333333]]},{"codigo":"BRA","region":"América del Sur","color":"#0D9488","coordenadas":[[4.8706002235,384.2439333333],[5.4635500908,400.991],[5.8551001549,398.8873],[6.2410597801,395.0334],[6.0885100365,400.0211],[5.6192097664,397.3498666667]]},{"codigo":"CHL","region":"América del Sur","color":"#0D9488","coordenadas":[[3.0401499271,430.5397333333],[4.2547597885,439.2991666667],[4.3049399853,436.3215],[4.9039001465,442.7328],[5.4730601311,437.7539333333],[4.9120101929,434.4063333333]]},{"codigo":"COL","region":"América del Sur","color":"#0D9488","coordenadas":[[3.9167199135,381.1082666667],[4.7765197754,398.5932666667],[4.3703899384,392.8565666667],[4.470389843,410.0926],[4.4491000175,405.5168]]},{"codigo":"CRI","region":"América Central","color":"#F59E0B","coordenadas":[[6.010310173,427.4825333333],[6.5823998451,425.6329],[6.8734998703,415.783],[6.7699298859,414.8171],[5.5472297668,403.5985666667]]},{"codigo":"DOM","region":"El Caribe","color":"#A855F7","coordenadas":[[3.6040027731,339.0261666667],[3.9284946748,334.1187],[3.6108887207,350.2819]]},{"codigo":"GTM","region":"América Central","color":"#F59E0B","coordenadas":[[3.131939888,356.0065666667],[3.2078700066,363.7614]]},{"codigo":"MEX","region":"América del Norte","color":"#2563EB","coordenadas":[[4.4931797981,408.6010333333],[4.9493498802,419.8943666667],[4.8834900856,417.2518333333],[5.0508799553,415.6699666667],[4.1394400597,416.1583666667],[4.0598797798,406.7585]]},{"codigo":"PAN","region":"América Central","color":"#F59E0B","coordenadas":[[3.3069767157,368.7903666667],[3.4524199963,364.8138],[3.3778100014,378.7648333333]]},{"codigo":"PER","region":"América del Sur","color":"#0D9488","coordenadas":[[3.1399400234,368.0516333333],[2.9227600098,375.1224333333],[3.9693300724,393.5952333333],[3.7139201164,401.5223333333],[3.8397500515,402.4205]]},{"codigo":"PRY","region":"América del Sur","color":"#0D9488","coordenadas":[[3.2961960607,351.2973666667],[3.3961999416,359.6744333333]]},{"codigo":"URY","region":"América del Sur","color":"#0D9488","coordenadas":[[2.8566401005,422.4832],[3.6322781563,426.5838333333],[4.0935333828,412.1611333333],[4.2063698769,429.9756666667],[4.6036100388,423.5306333333],[4.4795298576,424.8188666667]]}]}];
+const xMax = 8;
+const yMin = 310;
+const yMax = 460;
+
+const chart = echarts.init(
+  document.getElementById('chart')
+);
+
+let currentIndex = 0;
+let currentYear = frames[0].anio;
+let timer = null;
+
+// Todas las regiones comienzan seleccionadas
+const selectedRegions = new Set([
+  'América del Norte',
+  'América Central',
+  'El Caribe',
+  'América del Sur'
+]);
+
+const formato = n => Number(n).toLocaleString('es-AR', {
+  maximumFractionDigits: 1
+});
+
+
+// ============================================================
+// CONSTRUIR LAS SERIES SEGÚN LAS REGIONES SELECCIONADAS
+// ============================================================
+
+function construirSeries(frame) {
+
+  const puntosVisibles = frame.puntos.filter(
+    p => selectedRegions.has(p.region)
+  );
+
+  const lineasVisibles = frame.lineas.filter(
+    l => selectedRegions.has(l.region)
+  );
+
+  const series = [];
+
+  // 1. Trayectorias de los países
+  lineasVisibles.forEach(linea => {
+
+    series.push({
+      id: 'linea-' + linea.codigo,
+      name: linea.codigo,
+      type: 'line',
+      data: linea.coordenadas,
+      showSymbol: false,
+      symbol: 'none',
+      silent: true,
+      z: 1,
+
+      lineStyle: {
+        color: linea.color,
+        width: 2.5,
+        opacity: 0.78
+      }
+    });
+
+  });
+
+
+  // 2. Círculos de color regional
+  series.push({
+    id: 'circulos',
+    name: 'Regiones',
+    type: 'scatter',
+
+    data: puntosVisibles.map(p => ({
+      name: p.pais,
+      value: [p.x, p.y],
+
+      itemStyle: {
+        color: p.color,
+        opacity: 0.35,
+        borderColor: '#ffffff',
+        borderWidth: 2
+      }
+    })),
+
+    symbol: 'circle',
+    symbolSize: 44,
+    silent: true,
+    z: 3
+  });
+
+
+  // 3. Banderas de los países
+  series.push({
+    id: 'banderas',
+    name: 'Países',
+    type: 'scatter',
+
+    data: puntosVisibles.map(p => ({
+      name: p.pais,
+      value: [p.x, p.y],
+
+      bandera: p.bandera,
+      pais: p.pais,
+      codigo: p.codigo,
+      region: p.region,
+      color: p.color,
+
+      anio_pisa: p.anio_pisa,
+
+      x: p.x,
+      y: p.y,
+
+      estado_gasto: p.estado_gasto,
+      referencia: p.referencia,
+
+      matematica: p.matematica,
+      lectura: p.lectura,
+      ciencias: p.ciencias
+    })),
+
+    symbol: function(value, params) {
+      return 'image://' + params.data.bandera;
+    },
+
+    symbolSize: 34,
+    z: 5,
+
+    emphasis: {
+      scale: 1.2
+    }
+  });
+
+  return series;
+}
+
+
+// ============================================================
+// CONFIGURACIÓN DEL GRÁFICO
+// ============================================================
+
+chart.setOption({
+
+  backgroundColor: '#ffffff',
+
+  animation: true,
+  animationDuration: 650,
+  animationDurationUpdate: 850,
+  animationEasingUpdate: 'cubicOut',
+
+  tooltip: {
+    trigger: 'item',
+    confine: true,
+
+    backgroundColor: '#ffffff',
+    borderColor: '#cbd5e1',
+    borderWidth: 1,
+
+    textStyle: {
+      color: '#172033',
+      fontSize: 12
+    },
+
+    formatter: function(params) {
+
+      if (params.seriesId !== 'banderas') {
+        return '';
+      }
+
+      const d = params.data;
+
+      let textoAnio = '';
+
+      if (d.anio_pisa === currentYear) {
+        textoAnio = 'Ciclo PISA: ' + d.anio_pisa;
+      } else {
+        textoAnio =
+          'Último resultado PISA disponible: ' + d.anio_pisa +
+          '<br>Ciclo seleccionado: ' + currentYear;
+      }
+
+      let textoGasto = 'Gasto observado';
+
+      if (d.estado_gasto === 'Interpolado') {
+        textoGasto =
+          'Gasto estimado por interpolación lineal' +
+          (d.referencia ? ' (' + d.referencia + ')' : '');
+      }
+
+      return (
+        '<b style="font-size:15px">' + d.pais + '</b>' +
+        '<br><span style="color:' + d.color + '">' +
+        d.region + '</span>' +
+        '<br>' + textoAnio +
+        '<br>Gasto público en educación: ' +
+        formato(d.x) + '% del PIB' +
+        '<br><span style="color:#64748b;font-size:11px">' +
+        textoGasto + '</span>' +
+        '<br><br>Matemática: ' + formato(d.matematica) +
+        '<br>Lectura: ' + formato(d.lectura) +
+        '<br>Ciencias: ' + formato(d.ciencias) +
+        '<br><b>Promedio PISA: ' + formato(d.y) + '</b>'
+      );
+    }
+  },
+
+  grid: {
+    left: 90,
+    right: 35,
+    top: 35,
+    bottom: 80,
+    containLabel: true
+  },
+
+  xAxis: {
+    type: 'value',
+    min: 2,
+    max: xMax,
+
+    name: 'Gasto público en educación (% del PIB)',
+    nameLocation: 'middle',
+    nameGap: 49,
+
+    axisLabel: {
+      color: '#475569',
+      formatter: function(v) {
+        return formato(v) + '%';
+      }
+    },
+
+    axisLine: {
+      show: true,
+      lineStyle: {
+        color: '#94a3b8',
+        width: 1
+      }
+    },
+
+    axisTick: {
+      show: false
+    },
+
+    // Cuadrícula desactivada
+    splitLine: {
+      show: false
+    }
+  },
+
+  yAxis: {
+    type: 'value',
+    min: yMin,
+    max: yMax,
+
+    name: 'Promedio PISA (tres áreas)',
+    nameLocation: 'middle',
+    nameGap: 58,
+
+    axisLabel: {
+      color: '#475569'
+    },
+
+    axisLine: {
+      show: true,
+      lineStyle: {
+        color: '#94a3b8',
+        width: 1
+      }
+    },
+
+    axisTick: {
+      show: false
+    },
+
+    // Cuadrícula desactivada
+    splitLine: {
+      show: false
+    }
+  },
+
+  series: []
+});
+
+
+// ============================================================
+// ACTUALIZAR EL CICLO Y LAS TRAYECTORIAS
+// ============================================================
+
+function mostrarFrame(index) {
+
+  currentIndex = index;
+
+  const frame = frames[index];
+
+  currentYear = frame.anio;
+
+  const visibles = frame.puntos.filter(
+    p => selectedRegions.has(p.region)
+  );
+
+  document.getElementById('yearLabel').textContent =
+    frame.anio;
+
+  document.getElementById('countLabel').textContent =
+    visibles.length + ' países visibles';
+
+  document.getElementById('yearSlider').value = index;
+
+  chart.setOption(
+    {
+      series: construirSeries(frame)
+    },
+    {
+      replaceMerge: ['series']
+    }
+  );
+}
+
+
+// ============================================================
+// CONTROLES DE ANIMACIÓN
+// ============================================================
+
+const slider = document.getElementById('yearSlider');
+const playButton = document.getElementById('playButton');
+
+slider.max = frames.length - 1;
+
+function detener() {
+
+  if (timer !== null) {
+    clearInterval(timer);
+    timer = null;
+  }
+
+  playButton.textContent = '▶ Reproducir';
+}
+
+
+// Deslizador de ciclos
+slider.addEventListener('input', function() {
+
+  detener();
+
+  mostrarFrame(Number(this.value));
+
+});
+
+
+// Botón Reproducir / Pausar
+playButton.addEventListener('click', function() {
+
+  if (timer !== null) {
+    detener();
+    return;
+  }
+
+  if (currentIndex >= frames.length - 1) {
+    mostrarFrame(0);
+  }
+
+  playButton.textContent = 'Ⅱ Pausar';
+
+  timer = setInterval(function() {
+
+    if (currentIndex >= frames.length - 1) {
+      detener();
+      return;
+    }
+
+    mostrarFrame(currentIndex + 1);
+
+    if (currentIndex >= frames.length - 1) {
+      detener();
+    }
+
+  }, 1900);
+
+});
+
+
+// ============================================================
+// FILTROS REGIONALES
+// ============================================================
+
+document.querySelectorAll(
+  '#regionFilters input[type="checkbox"]'
+).forEach(input => {
+
+  input.addEventListener('change', function() {
+
+    const region = this.dataset.region;
+
+    if (this.checked) {
+      selectedRegions.add(region);
+    } else {
+      selectedRegions.delete(region);
+    }
+
+    mostrarFrame(currentIndex);
+
+  });
+
+});
+
+
+// Ajustar el tamaño del gráfico
+window.addEventListener('resize', function() {
+  chart.resize();
+});
+
+mostrarFrame(0);
+
+
+</script>
+
+</body>
+</html>

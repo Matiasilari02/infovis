@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Análisis interactivo sobre gasto público en educación y resultados PISA en América Latina.">
+  <title>¿Invertir más en educación significa educar mejor?</title>
+  <style>
+    :root {
+      --ink: #172b4d;
+      --ink-soft: #334766;
+      --muted: #65758b;
+      --blue: #234b78;
+      --blue-2: #356a9a;
+      --blue-pale: #eaf1f8;
+      --paper: #f4f6f9;
+      --white: #ffffff;
+      --line: #e0e7ef;
+      --gold: #c49a54;
+      --shadow: 0 18px 48px rgba(23, 43, 77, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .site-header {
+      position: relative;
+      overflow: hidden;
+      padding: 28px 24px 76px;
+      background: linear-gradient(125deg, #142d4d 0%, #214a73 62%, #2d5d83 100%);
+      color: var(--white);
+    }
+    .site-header::before,
+    .site-header::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .site-header::before { width: 520px; height: 520px; right: -155px; top: -315px; }
+    .site-header::after { width: 370px; height: 370px; right: -80px; top: -235px; }
+
+    .topbar, .hero, main, .footer-inner {
+      width: min(1080px, 100%);
+      margin-inline: auto;
+      position: relative;
+      z-index: 1;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding-bottom: 52px;
+      border-bottom: 1px solid rgba(255,255,255,.15);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: rgba(255,255,255,.94);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .brand-mark {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 9px;
+      background: rgba(255,255,255,.09);
+    }
+    .top-note {
+      color: rgba(255,255,255,.70);
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+    .hero { padding-top: 48px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 18px;
+      color: #d9e6f2;
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 25px;
+      height: 2px;
+      background: var(--gold);
+    }
+    h1 {
+      max-width: 850px;
+      margin: 0;
+      color: #fff;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(36px, 6vw, 62px);
+      font-weight: 500;
+      letter-spacing: -.035em;
+      line-height: 1.08;
+    }
+    .hero-deck {
+      max-width: 700px;
+      margin: 22px 0 0;
+      color: rgba(255,255,255,.78);
+      font-size: clamp(15px, 2vw, 18px);
+      line-height: 1.65;
+    }
+
+    main { margin-top: -28px; padding: 0 22px 76px; }
+    .article-card {
+      overflow: hidden;
+      border: 1px solid rgba(220,228,237,.95);
+      border-radius: 18px;
+      background: var(--white);
+      box-shadow: var(--shadow);
+    }
+    .article-body { padding: clamp(26px, 5vw, 58px); }
+    .intro-copy { max-width: 790px; margin: 0 auto; }
+    .intro-copy p {
+      margin: 0 0 19px;
+      color: var(--ink-soft);
+      font-size: 16px;
+      line-height: 1.85;
+    }
+    .intro-copy p:last-child { margin-bottom: 0; }
+
+    .question {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 17px;
+      align-items: start;
+      max-width: 790px;
+      margin: 34px auto;
+      padding: 23px 25px;
+      border-left: 3px solid var(--gold);
+      border-radius: 0 12px 12px 0;
+      background: #f5f8fb;
+    }
+    .question-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--blue-pale);
+      color: var(--blue);
+    }
+    .question p {
+      margin: 0;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(20px, 3vw, 25px);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .method-intro {
+      max-width: 790px;
+      margin: 0 auto;
+      color: var(--ink-soft);
+      font-size: 15px;
+      line-height: 1.85;
+    }
+    .method-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 900px;
+      margin: 34px auto 0;
+    }
+    .method-item {
+      min-height: 112px;
+      padding: 17px 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fbfcfe;
+    }
+    .method-item svg { color: var(--blue-2); }
+    .method-item strong {
+      display: block;
+      margin-top: 8px;
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .method-item span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin-top: 36px;
+      padding: 22px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .fact { padding: 2px 18px; border-right: 1px solid var(--line); }
+    .fact:first-child { padding-left: 0; }
+    .fact:last-child { border-right: 0; }
+    .fact-number {
+      display: block;
+      color: var(--blue);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 29px;
+      line-height: 1.1;
+    }
+    .fact-label {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .chart-section {
+      margin-top: 43px;
+      padding-top: 34px;
+      border-top: 1px solid var(--line);
+    }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 17px;
+    }
+    .section-heading h2 {
+      margin: 0;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(24px, 3vw, 31px);
+      font-weight: 500;
+      letter-spacing: -.02em;
+    }
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border: 1px solid #dbe5ef;
+      border-radius: 999px;
+      background: #f7f9fc;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .chart-instructions {
+      margin: 0 0 15px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .chart-frame {
+      overflow: hidden;
+      border: 1px solid #dce5ee;
+      border-radius: 13px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(23,43,77,.06);
+    }
+    .chart-frame iframe {
+      display: block;
+      width: 100%;
+      height: 850px;
+      border: 0;
+      background: #fff;
+    }
+    .chart-footnote {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 12px 2px 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .conclusion-anchor {
+      margin-top: 44px;
+      padding-top: 29px;
+      border-top: 1px solid var(--line);
+    }
+    .conclusion-anchor h2 {
+      margin: 0;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 27px;
+      font-weight: 500;
+    }
+    .conclusion-anchor p {
+      max-width: 760px;
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .site-footer {
+      padding: 22px 24px 30px;
+      color: #7b899b;
+      font-size: 11px;
+      text-align: center;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      border-top: 1px solid #dfe6ee;
+      padding-top: 20px;
+    }
+
+    @media (max-width: 700px) {
+      .site-header { padding: 20px 20px 65px; }
+      .topbar { padding-bottom: 29px; }
+      .top-note { display: none; }
+      .hero { padding-top: 35px; }
+      main { padding-inline: 12px; }
+      .article-body { padding: 25px 20px; }
+      .intro-copy p { font-size: 15px; }
+      .question { grid-template-columns: 34px 1fr; gap: 12px; padding: 18px 16px; }
+      .question-icon { width: 32px; height: 32px; }
+      .method-strip { grid-template-columns: 1fr; }
+      .method-item { min-height: auto; }
+      .facts { grid-template-columns: repeat(2, 1fr); row-gap: 18px; }
+      .fact:nth-child(2) { border-right: 0; }
+      .fact:nth-child(3) { padding-left: 0; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .chart-frame iframe { height: 980px; }
+      .footer-inner { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><circle cx="20" cy="6" r="1.5" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        Educación · Datos · América Latina
+      </div>
+      <div class="top-note">Una mirada comparativa a la educación en la región</div>
+    </div>
+
+    <div class="hero">
+      <div class="eyebrow">Análisis · Educación y desarrollo</div>
+      <h1>¿Invertir más en educación significa educar mejor?</h1>
+      <p class="hero-deck">Gasto público en educación y resultados de aprendizaje: una comparación entre países de América Latina a partir de los ciclos PISA.</p>
+    </div>
+  </header>
+
+  <main>
+    <article class="article-card">
+      <div class="article-body">
+        <section class="intro-copy" aria-label="Introducción">
+          <p>Los resultados de las pruebas PISA vuelven a poner sobre la mesa una preocupación central para América Latina: ¿qué tan bien están aprendiendo nuestros adolescentes?</p>
+
+          <p>El bajo desempeño de los estudiantes de la región ha generado debates sobre la calidad de la enseñanza, las condiciones en las que trabajan los docentes y los recursos que los gobiernos destinan al sistema educativo.</p>
+
+          <p>En un contexto en el que las necesidades educativas crecen y las herramientas tecnológicas se incorporan cada vez más a las aulas, la inversión pública adquiere un papel central. Pero ¿alcanza con destinar más recursos para conseguir mejores resultados?</p>
+        </section>
+
+        <aside class="question">
+          <div class="question-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1.1-1.8 1.4-1.8 3"/><path d="M12 17.5h.01"/>
+            </svg>
+          </div>
+          <p>¿Los países que más invierten en educación obtienen mejores resultados académicos?</p>
+        </aside>
+
+        <section class="method-intro" aria-label="Enfoque del análisis">
+          <p>Para explorar esta pregunta, comparamos el gasto público total en educación, expresado como porcentaje del Producto Interno Bruto (PIB), con el promedio de los puntajes obtenidos en Matemática, Lectura y Ciencias en las pruebas PISA. A diferencia del gasto por estudiante, este indicador contempla el esfuerzo presupuestario destinado al conjunto del sistema educativo, desde los primeros niveles hasta la educación superior.</p>
+
+          <p>El análisis considera los países latinoamericanos con información disponible y los ciclos de evaluación de 2006, 2009, 2012, 2015, 2018 y 2022.</p>
+        </section>
+
+        <section class="method-strip" aria-label="Indicadores del análisis">
+          <div class="method-item">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 20h18M5 17V9m5 8V4m5 13v-6m5 6V7"/><path d="M3 6h3M8 2h4M13 9h4"/>
+            </svg>
+            <strong>Inversión educativa</strong>
+            <span>Gasto público en educación como porcentaje del PIB.</span>
+          </div>
+          <div class="method-item">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m3 8 9-5 9 5-9 5-9-5Z"/><path d="M6 10v5c3.5 3 8.5 3 12 0v-5M21 8v7"/>
+            </svg>
+            <strong>Resultados PISA</strong>
+            <span>Promedio propio de Matemática, Lectura y Ciencias.</span>
+          </div>
+          <div class="method-item">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+            </svg>
+            <strong>Comparación regional</strong>
+            <span>Países de América Latina con datos disponibles en cada ciclo.</span>
+          </div>
+        </section>
+
+        <section class="facts" aria-label="El análisis en cifras">
+          <div class="fact">
+            <span class="fact-number">6</span>
+            <span class="fact-label">ciclos PISA analizados</span>
+          </div>
+          <div class="fact">
+            <span class="fact-number">15</span>
+            <span class="fact-label">países incluidos en al menos un ciclo</span>
+          </div>
+          <div class="fact">
+            <span class="fact-number">57</span>
+            <span class="fact-label">observaciones país-ciclo</span>
+          </div>
+          <div class="fact">
+            <span class="fact-number">3</span>
+            <span class="fact-label">valores de gasto estimados por interpolación</span>
+          </div>
+        </section>
+
+        <section class="chart-section" id="grafico" aria-label="Gráfico interactivo">
+          <div class="section-heading">
+            <h2>Explorá los datos</h2>
+            <span class="section-tag">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/>
+              </svg>
+              Visualización interactiva
+            </span>
+          </div>
+          <p class="chart-instructions">Seleccioná las regiones y recorré los ciclos PISA para observar las trayectorias de los países.</p>
+          <div class="chart-frame">
+            <iframe
+              src="grafico_pisa_regiones.html"
+              title="Gráfico interactivo: gasto público en educación y resultados PISA"
+              loading="lazy"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <p class="chart-footnote">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px">
+              <circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>
+            </svg>
+            El gráfico permite filtrar por región y consultar los valores de cada país. Las trayectorias conectan los ciclos con resultados PISA disponibles; los puntajes no se interpolan.
+          </p>
+        </section>
+
+        <section class="conclusion-anchor" id="conclusion">
+          <h2>Conclusión</h2>
+          <!-- Incorporar aquí la conclusión una vez finalizado el análisis de los resultados. -->
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Educación, inversión pública y resultados de aprendizaje</span>
+      <span>Visualización de datos · América Latina</span>
+    </div>
+  </footer>
+
+</body>
+</html>
